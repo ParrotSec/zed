@@ -1,5 +1,8 @@
 tar-ignore = target
 tar-ignore = debian/cargo-home
+tar-ignore = debian/home
+tar-ignore = debian/rust
+tar-ignore = debian/toolchain
 tar-ignore = .*.swp
 tar-ignore = *~
 tar-ignore = debian/changelog.dch

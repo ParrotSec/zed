@@ -9,7 +9,7 @@ UPSTREAM_VERSION := $(shell dpkg-parsechangelog -S Version | sed -e 's/-[^-]*$$/
 # Parrot's rustc is older than zed requires. Fetch the exact toolchain upstream
 # pins, verified against debian/toolchain-checksums, and use it from a private
 # prefix inside the source tree.
-RUST_VERSION    := 1.98.1
+RUST_VERSION    := 1.100.0
 RUST_HOME       := $(CURDIR)/debian/rust
 TOOLCHAIN_CACHE := $(CURDIR)/debian/toolchain
 RUST_TRIPLE     := $(shell dpkg-architecture -qDEB_HOST_GNU_TYPE | sed 's/-linux-gnu$$/-unknown-linux-gnu/')
@@ -17,6 +17,7 @@ RUST_TARBALL    := rust-$(RUST_VERSION)-$(RUST_TRIPLE).tar.xz
 RUST_COMPONENTS := rustc,cargo,rust-std-$(RUST_TRIPLE)
 
 export PATH       := $(RUST_HOME)/bin:$(PATH)
+export HOME       := $(CURDIR)/debian/home
 export CARGO_HOME := $(CURDIR)/debian/cargo-home
 export CC         := clang
 export CXX        := clang++
@@ -32,13 +33,14 @@ export ZED_UPDATE_EXPLANATION := Updates are handled by the Parrot package manag
 override_dh_auto_clean:
 	dh_clean
 	rm -rf $(CURDIR)/target $(CURDIR)/debian/cargo-home \
-		$(CURDIR)/debian/rust $(CURDIR)/debian/toolchain
+		$(CURDIR)/debian/home $(CURDIR)/debian/rust \
+		$(CURDIR)/debian/toolchain
 
 override_dh_auto_configure:
 	# nothing to configure, cargo handles it
 
 fetch-rust:
-	mkdir -p $(TOOLCHAIN_CACHE)
+	mkdir -p $(HOME) $(CARGO_HOME) $(TOOLCHAIN_CACHE)
 	cd $(TOOLCHAIN_CACHE) && \
 		curl -fsSLO https://static.rust-lang.org/dist/$(RUST_TARBALL) && \
 		grep -F " $(RUST_TARBALL)" $(CURDIR)/debian/toolchain-checksums \
